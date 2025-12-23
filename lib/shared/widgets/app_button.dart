@@ -8,6 +8,8 @@ enum AppButtonVariant { primary, secondary, outline, text }
 
 enum AppButtonSize { small, medium, large }
 
+enum AppButtonIconPosition { left, right }
+
 class AppButton extends StatefulWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -16,6 +18,7 @@ class AppButton extends StatefulWidget {
   final bool isLoading;
   final bool isFullWidth;
   final IconData? icon;
+  final AppButtonIconPosition iconPosition;
 
   const AppButton({
     super.key,
@@ -26,6 +29,7 @@ class AppButton extends StatefulWidget {
     this.isLoading = false,
     this.isFullWidth = false,
     this.icon,
+    this.iconPosition = AppButtonIconPosition.left,
   });
 
   @override
@@ -134,7 +138,8 @@ class _AppButtonState extends State<AppButton> {
                 ),
               )
             else ...[
-              if (widget.icon != null) ...[
+              if (widget.icon != null &&
+                  widget.iconPosition == AppButtonIconPosition.left) ...[
                 Icon(widget.icon, color: _foregroundColor, size: 20),
                 const SizedBox(width: 8),
               ],
@@ -142,6 +147,11 @@ class _AppButtonState extends State<AppButton> {
                 widget.text,
                 style: _textStyle.copyWith(color: _foregroundColor),
               ),
+              if (widget.icon != null &&
+                  widget.iconPosition == AppButtonIconPosition.right) ...[
+                const SizedBox(width: 8),
+                Icon(widget.icon, color: _foregroundColor, size: 20),
+              ],
             ],
           ],
         ),

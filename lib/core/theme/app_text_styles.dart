@@ -9,7 +9,7 @@ class AppTextStyles {
 
   // Display
   static TextStyle displayLarge = _baseStyle.copyWith(
-    fontSize: 48,
+    fontSize: 36,
     fontWeight: FontWeight.w800,
     color: AppColors.white,
     letterSpacing: -0.5,

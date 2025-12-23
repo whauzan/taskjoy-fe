@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../widgets/gradient_background.dart';
 import '../widgets/decorative_circles.dart';
 import '../widgets/app_logo.dart';
+import 'login_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -75,8 +76,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   void _onGetStarted() {
-    // TODO: Navigate to login screen
-    // context.go('/login');
+    Navigator.pushReplacement(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const LoginScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(
+            opacity: animation,
+            child: child,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 300),
+      ),
+    );
   }
 
   @override
