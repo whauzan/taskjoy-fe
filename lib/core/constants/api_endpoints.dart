@@ -9,6 +9,7 @@ class ApiEndpoints {
 
   // Todos
   static const String todos = '/api/v1/todos';
+  static String todoById(String id) => '/api/v1/todos/$id';
 
   // Health
   static const String health = '/health';
