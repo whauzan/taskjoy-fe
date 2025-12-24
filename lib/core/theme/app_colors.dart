@@ -61,4 +61,15 @@ class AppColors {
     ],
     stops: [0.0, 0.5, 1.0],
   );
+
+  static const LinearGradient registerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF4ECDC4),
+      Color(0xFF44B4AA),
+      Color(0xFFF7B731),
+    ],
+    stops: [0.0, 0.5, 1.0],
+  );
 }
