@@ -1,30 +1,31 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/gradient_background.dart';
 import '../widgets/register_decorative_circles.dart';
-import 'login_screen.dart';
 
-class RegisterScreen extends StatefulWidget {
+class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen>
+class _RegisterScreenState extends ConsumerState<RegisterScreen>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
   bool _agreedToTerms = false;
 
   late AnimationController _animationController;
@@ -86,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     super.dispose();
   }
 
-  void _onRegister() {
+  void _onRegister() async {
     if (_formKey.currentState?.validate() ?? false) {
       if (!_agreedToTerms) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -127,13 +128,37 @@ class _RegisterScreenState extends State<RegisterScreen>
         );
         return;
       }
-      setState(() => _isLoading = true);
-      // TODO: Implement register logic
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) {
-          setState(() => _isLoading = false);
-        }
-      });
+
+      final success = await ref.read(authProvider.notifier).register(
+            _emailController.text.trim(),
+            _passwordController.text,
+            _nameController.text.trim(),
+          );
+
+      if (!success && mounted) {
+        final errorMessage = ref.read(authProvider).errorMessage;
+        final errorDetails = ref.read(authProvider).errorDetails;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(errorMessage ?? 'Registration failed'),
+                if (errorDetails != null && errorDetails.isNotEmpty)
+                  ...errorDetails.map((d) => Text(
+                        '• $d',
+                        style: const TextStyle(fontSize: 12),
+                      )),
+              ],
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      // Navigation handled by go_router redirect
     }
   }
 
@@ -146,20 +171,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   void _onLogin() {
-    Navigator.pushReplacement(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const LoginScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 300),
-      ),
-    );
+    context.go('/login');
   }
 
   @override
@@ -344,7 +356,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                       decoration: TextDecoration.underline,
                       decorationColor: AppColors.teal,
                     ),
-                    recognizer: TapGestureRecognizer()..onTap = _onTermsOfService,
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = _onTermsOfService,
                   ),
                   const TextSpan(text: ' and '),
                   TextSpan(
@@ -355,7 +368,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                       decoration: TextDecoration.underline,
                       decorationColor: AppColors.teal,
                     ),
-                    recognizer: TapGestureRecognizer()..onTap = _onPrivacyPolicy,
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = _onPrivacyPolicy,
                   ),
                 ],
               ),
@@ -367,10 +381,12 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Widget _buildRegisterButton() {
+    final isLoading = ref.watch(authProvider).isLoading;
+
     return AppButton(
       text: 'Create Account',
       onPressed: _onRegister,
-      isLoading: _isLoading,
+      isLoading: isLoading,
       isFullWidth: true,
       variant: AppButtonVariant.secondary,
       icon: Icons.arrow_forward,
